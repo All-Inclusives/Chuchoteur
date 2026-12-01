@@ -20,6 +20,19 @@ export class Chuchoteur {
     this.lecteur = null;
     this.pret = false;
     this.enCours = false;
+    this.historiqueRtf = [];
+  }
+
+  /** Pre-tampon adapte au debit mesure : plus la generation est juste, plus on
+   *  attend avant de demarrer la lecture, pour ne jamais trouer le son. */
+  seuilPrebuffer() {
+    if (!this.historiqueRtf.length) return 1000;
+    const recents = this.historiqueRtf.slice(-3);
+    const moyenne = recents.reduce((a, b) => a + b, 0) / recents.length;
+    if (moyenne < 1.0) return 2000;
+    if (moyenne < 1.2) return 1000;
+    if (moyenne < 1.6) return 500;
+    return 250;
   }
 
   async demarrer() {
@@ -64,16 +77,33 @@ export class Chuchoteur {
     if (this.enCours) return null;
 
     this.enCours = true;
+    const prebufferMs = this.seuilPrebuffer();
     await this.lecteur.preparer();
 
+    const debit = this.lecteur.sampleRate;
+    const attente = [];
     const debut = performance.now();
+    let attenteS = 0;
+    let demarre = false;
     let premierMorceau = null;
     let morceaux = 0;
+
+    const vider = () => {
+      demarre = true;
+      for (const morceau of attente) this.lecteur.pousser(morceau);
+      attente.length = 0;
+    };
 
     this.client.onChunk = (pcm) => {
       if (premierMorceau === null) premierMorceau = performance.now() - debut;
       morceaux += 1;
-      this.lecteur.pousser(pcm);
+      if (demarre) {
+        this.lecteur.pousser(pcm);
+        return;
+      }
+      attente.push(pcm);
+      attenteS += pcm.length / debit;
+      if (attenteS * 1000 >= prebufferMs) vider();
     };
 
     const fin = new Promise((resolve) => {
@@ -82,9 +112,14 @@ export class Chuchoteur {
 
     this.client.generate(texte, 0.7);
 
-    const generation = await fin;
+    await fin;
     const generationMs = performance.now() - debut;
+    if (!demarre) vider();
     await this.lecteur.attendre();
+
+    const rtf = Number((this.lecteur.duree / (generationMs / 1000)).toFixed(2));
+    this.historiqueRtf.push(rtf);
+    if (this.historiqueRtf.length > 5) this.historiqueRtf.shift();
 
     const mesures = {
       generation_ms: Math.round(generationMs),
@@ -92,8 +127,9 @@ export class Chuchoteur {
       premier_son_audio_ms: Math.round(this.lecteur.premierSon ?? 0),
       audio_s: Number(this.lecteur.duree.toFixed(2)),
       tampons: morceaux,
+      prebuffer_ms: prebufferMs,
       retards: this.lecteur.retards,
-      rtf: Number((this.lecteur.duree / (generationMs / 1000)).toFixed(2)),
+      rtf,
     };
     this.enCours = false;
     return mesures;

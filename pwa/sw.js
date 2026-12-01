@@ -8,7 +8,7 @@
  * REGLE : incrementer APP_CACHE a chaque mise en ligne de l'application.
  * Ne jamais incrementer MODEL_CACHE sans changer reellement de modele.
  */
-const APP_CACHE = 'chuchoteur-app-v4';
+const APP_CACHE = 'chuchoteur-app-v5';
 const MODEL_CACHE = 'chuchoteur-model-pocket-fr-q8-v1';
 
 const APP_SHELL = [

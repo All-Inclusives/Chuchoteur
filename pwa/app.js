@@ -5,7 +5,7 @@
  * et indique la commande à lancer.
  */
 
-const BUILD = 'pwa-4';
+const BUILD = 'pwa-5';
 
 const $ = (id) => document.getElementById(id);
 
@@ -128,7 +128,8 @@ function resume(mesures) {
   return (
     `premier son ${mesures.premier_son_audio_ms} ms — ` +
     `${mesures.audio_s} s d'audio en ${mesures.generation_ms} ms ` +
-    `(${mesures.rtf}× le temps réel), ${mesures.tampons} tampons${alerte}`
+    `(${mesures.rtf}× le temps réel), pré-tampon ${mesures.prebuffer_ms} ms, ` +
+    `${mesures.tampons} tampons${alerte}`
   );
 }
 
