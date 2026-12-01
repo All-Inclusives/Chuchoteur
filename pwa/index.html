@@ -46,8 +46,9 @@
 
     <section class="carte">
       <h2>Essai</h2>
-      <label class="etiquette" for="texte">Texte à oraliser</label>
-      <textarea id="texte" rows="4">Le théorème de Pythagore : dans un triangle rectangle, a² + b² = c².</textarea>
+      <label class="etiquette" for="texte">Texte à oraliser — une phrase ou deux, pas davantage</label>
+      <textarea id="texte" rows="4" maxlength="300" placeholder="Le théorème de Pythagore : dans un triangle rectangle, a² + b² = c²."></textarea>
+      <p class="detail" id="compteur">0 / 300 caractères</p>
       <div class="actions">
         <button id="btn-lire" type="button">Lire</button>
       </div>

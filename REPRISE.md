@@ -133,6 +133,27 @@ tablettes Android distribuées par les départements.
   fonctionnement hors ligne ;
 - moteur WebAssembly, bulle Windows et coquille Android : étapes suivantes.
 
+**Mesures du 1er décembre (PWA, Chrome 158, ce poste)**
+
+| Mesure | Valeur |
+|---|---|
+| Premier son (texte court, après pré-tampon) | ~1,1 s |
+| Débit de génération établi | 1,07 – 1,11× le temps réel (médiane 1,09×) |
+| Lecture d'un paragraphe de 300 caractères (18,6 s d'audio) | fluide, sans coupure |
+| Premier son sur texte long | ~2,5 s (le premier palier du modèle coûte plus cher) |
+| Empreinte du cache | ~136 Mo (modèle 134 + voix 8 + moteur 2) |
+| Persistance du stockage | refusée par Chrome (profil récent) ; cache conservé quand même |
+
+**Règles produit**
+
+- **300 caractères maximum** par lecture : environ trois phrases. L'outil
+  accompagne une lecture, il ne la remplace pas (et il ne doit pas conduire
+  l'adulte à déléguer l'aide à l'application).
+- Le pré-tampon est adaptatif (1 s à 1,09×) : la latence augmente pour garantir
+  un son continu, jamais l'inverse.
+- La normalisation française (maths, dates, formules refusées) est le cœur de
+  valeur : à porter en TypeScript juste après la stabilisation.
+
 ## Prochaines étapes
 
 1. Faire passer le spike : installation, persistance, absence de retéléchargement,

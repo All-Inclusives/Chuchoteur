@@ -8,7 +8,7 @@
  * REGLE : incrementer APP_CACHE a chaque mise en ligne de l'application.
  * Une mise a jour de l'app ne doit jamais faire retélécharger le modele.
  */
-const APP_CACHE = 'chuchoteur-app-v8';
+const APP_CACHE = 'chuchoteur-app-v9';
 
 // Prefixe des caches du moteur : preserve tel quel, et jamais purge.
 const CACHE_MOTEUR = 'tts-model-';

@@ -83,6 +83,11 @@ main {
   overflow-wrap: anywhere;
 }
 
+.detail.limite {
+  color: var(--ko);
+  font-weight: 600;
+}
+
 .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
 
 button {

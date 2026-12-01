@@ -5,7 +5,12 @@
  * et indique la commande à lancer.
  */
 
-const BUILD = 'pwa-8';
+const BUILD = 'pwa-9';
+
+// Regle produit : le Chuchoteur accompagne une lecture, il ne remplace pas la
+// lecture. 300 caracteres environ trois phrases, et cela borne aussi la duree de
+// synthese (~18 s d'audio) comme la tentation de faire lire des pages entieres.
+const LIMITE = 300;
 
 const $ = (id) => document.getElementById(id);
 
@@ -136,6 +141,14 @@ async function preparerMoteur() {
   }
 }
 
+function majCompteur() {
+  const champ = $('texte');
+  const compteur = $('compteur');
+  const nombre = champ.value.length;
+  compteur.textContent = `${nombre} / ${LIMITE} caractères`;
+  compteur.className = nombre >= LIMITE ? 'detail limite' : 'detail';
+}
+
 function resume(mesures) {
   if (!mesures) return '';
   const alerte = mesures.retards > 0 ? ` ⚠ ${mesures.retards} retard(s) de lecture` : '';
@@ -161,12 +174,20 @@ async function tenterPersistance() {
 
 async function lire() {
   const etat = $('etat-lecture');
-  const texte = $('texte').value.trim();
+  const champ = $('texte');
+  let texte = champ.value.trim();
   if (!texte) {
     etat.textContent = 'Aucun texte à lire.';
     etat.className = 'etat ko';
     return;
   }
+  if (texte.length > LIMITE) {
+    texte = texte.slice(0, LIMITE);
+    champ.value = texte;
+    etat.textContent = `Texte ramené à ${LIMITE} caractères : le Chuchoteur lit un extrait, pas une page.`;
+    etat.className = 'etat';
+  }
+  majCompteur();
   if (moteur && moteur.enCours) {
     moteur.arreter();
     etat.textContent = 'Lecture arrêtée.';
@@ -265,6 +286,10 @@ async function demarrer() {
   $('btn-persister').addEventListener('click', persister);
   $('btn-vider').addEventListener('click', vider);
   $('btn-lire').addEventListener('click', lire);
+
+  $('texte').maxLength = LIMITE;
+  $('texte').addEventListener('input', majCompteur);
+  majCompteur();
 
   afficherDiagnostic();
   await rafraichirStockage();
