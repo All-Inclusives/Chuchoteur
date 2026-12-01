@@ -3,7 +3,7 @@ from pathlib import Path
 
 from PIL import Image
 
-ROOT = Path(r"P:\U_Read_It_2_Me")
+ROOT = Path(__file__).resolve().parents[1]
 assets = ROOT / "Assets"
 source = Image.open(assets / "chuchoteur-512.png").convert("RGBA")
 

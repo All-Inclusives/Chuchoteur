@@ -1,7 +1,8 @@
 """Corpus CM1 -> Terminale : verifie ce qui est verbalise et ce qui est refuse."""
 import sys
+from pathlib import Path
 
-sys.path.insert(0, r"P:\U_Read_It_2_Me")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from chuchoteur.normalize_fr import normalize  # noqa: E402
 
 REFUS = "formule non prise en charge"

@@ -1,5 +1,6 @@
 import sys
-sys.path.insert(0, r"P:\U_Read_It_2_Me")
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from chuchoteur.normalize_fr import normalize, normalize_report
 
 text = "Théorème de Pythagore — Si un triangle ABC est rectangle en C, alors AB2 = AC2 + BC2."

@@ -3,7 +3,7 @@ import re
 import subprocess
 from pathlib import Path
 
-ROOT = Path(r"P:\U_Read_It_2_Me")
+ROOT = Path(__file__).resolve().parents[1]
 src = ROOT / "Assets" / "chuchoteur-numerique-icone.svg"
 svg = src.read_text(encoding="utf-8")
 

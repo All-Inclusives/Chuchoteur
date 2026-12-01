@@ -1,10 +1,11 @@
 """Normalise le texte de l'exemple et produit un echantillon audio."""
 import sys
+from pathlib import Path
 import time
 import urllib.request
 import uuid
 
-sys.path.insert(0, r"P:\U_Read_It_2_Me")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from chuchoteur.normalize_fr import normalize  # noqa: E402
 
 TEXT = (
@@ -33,7 +34,7 @@ def synth(text: str, out: str) -> float:
     return (len(data) - 44) / 48000
 
 
-d1 = synth(TEXT, r"P:\U_Read_It_2_Me\samples\date_brut.wav")
-d2 = synth(normalized, r"P:\U_Read_It_2_Me\samples\date_normalise.wav")
+d1 = synth(TEXT, str(Path(__file__).resolve().parents[1] / "samples" / "date_brut.wav"))
+d2 = synth(normalized, str(Path(__file__).resolve().parents[1] / "samples" / "date_normalise.wav"))
 print(f"brut      : {d1:.2f}s -> samples/date_brut.wav")
 print(f"normalise : {d2:.2f}s -> samples/date_normalise.wav")

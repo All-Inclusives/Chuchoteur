@@ -1,6 +1,7 @@
+from pathlib import Path
 import glob, shutil, pathlib, urllib.request
 
-base = pathlib.Path(r"P:\U_Read_It_2_Me")
+base = pathlib.Path(__file__).resolve().parents[1]
 dst  = base / "models" / "french"
 snap = base / "tools" / "hf-cache" / "hub"
 

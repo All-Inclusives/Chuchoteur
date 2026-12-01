@@ -1,5 +1,6 @@
+from pathlib import Path
 import sys, threading, time
-sys.path.insert(0, r"P:\U_Read_It_2_Me")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from chuchoteur import selection
 
 res = {}

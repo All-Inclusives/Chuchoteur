@@ -1,5 +1,6 @@
 import sys
-sys.path.insert(0, r"P:\U_Read_It_2_Me")
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from chuchoteur.normalize_fr import normalize
 cases = [
     "𝐴𝐵² = 𝐴𝐶² + 𝐵𝐶²",

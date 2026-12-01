@@ -1,3 +1,4 @@
+from pathlib import Path
 import urllib.request, uuid, time, wave, io, sys
 
 port = 8766
@@ -15,4 +16,4 @@ for label, text in texts:
     data=first+rest
     dur=(len(data)-44)/48000
     print(f"{label}: TTFB={t1-t0:.2f}s  total={t2-t0:.2f}s  audio={dur:.2f}s  RTF={dur/(t2-t0):.2f}x")
-    open(rf"P:\U_Read_It_2_Me\samples\local_test_{texts.index((label,text))}.wav","wb").write(data)
+    open(str(Path(__file__).resolve().parents[1] / "samples" / f"local_test_{texts.index((label,text))}.wav"),"wb").write(data)

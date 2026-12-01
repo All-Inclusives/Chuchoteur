@@ -1,9 +1,10 @@
 """Test du lecteur audio sans son : faux peripherique qui consomme les callbacks."""
 import sys
+from pathlib import Path
 import threading
 import time
 
-sys.path.insert(0, r"P:\U_Read_It_2_Me")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from chuchoteur import audio, tts  # noqa: E402
 
 

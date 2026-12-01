@@ -69,6 +69,20 @@ zone de notification.
   session**, non persistant, pour ne pas laisser une supposition active d'un élève à l'autre sur un poste
   partagé. Quand il est actif, un exposant perdu (`AB2`) est lu « AB au carré » au lieu d'être refusé.
 
+## Développement
+
+- Python 3.12 et venv local ; dépendances épinglées dans `requirements.txt`
+  (`requirements-dev.txt` ajoute PyInstaller et UI Automation).
+- Contrôle de santé sans interface (chemins, moteur, synthèse, audio, imports) :
+  `.venv\Scripts\python.exe scripts\smoke_test.py`.
+- Reconstruction de l'exécutable : `.venv\Scripts\python.exe -m PyInstaller --noconfirm Chuchoteur.spec`
+  — les lanceurs `.exe` du venv gardent un chemin obsolète, le module fonctionne.
+  Les ressources `Assets/`, `models/`, `tools/`, `NOTICE.txt`, `README-PORTABLE.txt`
+  et `settings.json` sont ensuite recopiées à côté de l'exécutable.
+- Les scripts de `scripts/` dérivent la racine du projet de leur propre emplacement :
+  le dossier peut être déplacé sans rien casser.
+- État de reprise, décisions en attente et points ouverts : `REPRISE.md`.
+
 ## Mesures (machine de développement)
 
 Machine : Intel i9-10900K (20 threads), Windows, **sans utiliser le GPU**.

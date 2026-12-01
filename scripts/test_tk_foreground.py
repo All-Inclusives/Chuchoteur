@@ -1,12 +1,13 @@
 """Force le premier plan sur une fenetre Tk puis teste la copie de selection."""
 import ctypes
 import sys
+from pathlib import Path
 import threading
 import time
 import tkinter as tk
 from ctypes import wintypes
 
-sys.path.insert(0, r"P:\U_Read_It_2_Me")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from chuchoteur import selection  # noqa: E402
 
 user32 = ctypes.windll.user32

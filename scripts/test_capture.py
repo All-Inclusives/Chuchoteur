@@ -1,11 +1,12 @@
 """Test : capture du texte d'une vraie fenetre Tk via get_selected_text()."""
 import ctypes
 import sys
+from pathlib import Path
 import threading
 import time
 import tkinter as tk
 
-sys.path.insert(0, r"P:\U_Read_It_2_Me")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from chuchoteur import selection  # noqa: E402
 
 user32 = ctypes.windll.user32

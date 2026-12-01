@@ -1,10 +1,11 @@
 """Verifie la verbalisation maths + romains et produit des echantillons."""
 import sys
+from pathlib import Path
 import time
 import urllib.request
 import uuid
 
-sys.path.insert(0, r"P:\U_Read_It_2_Me")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from chuchoteur.normalize_fr import normalize  # noqa: E402
 
 PORT = 8768
@@ -47,9 +48,9 @@ def synth(text: str, out: str) -> float:
 PYTHAGORE = "Le théorème de Pythagore : dans un triangle rectangle, a² + b² = c²."
 ROMAINS = "Le XIXe siècle, Louis XIV, le chapitre IV et le XXIe siècle."
 
-d1 = synth(PYTHAGORE, r"P:\U_Read_It_2_Me\samples\maths_brut.wav")
-d2 = synth(normalize(PYTHAGORE), r"P:\U_Read_It_2_Me\samples\maths_normalise.wav")
-d3 = synth(normalize(ROMAINS), r"P:\U_Read_It_2_Me\samples\romains.wav")
+d1 = synth(PYTHAGORE, str(Path(__file__).resolve().parents[1] / "samples" / "maths_brut.wav"))
+d2 = synth(normalize(PYTHAGORE), str(Path(__file__).resolve().parents[1] / "samples" / "maths_normalise.wav"))
+d3 = synth(normalize(ROMAINS), str(Path(__file__).resolve().parents[1] / "samples" / "romains.wav"))
 print(f"Pythagore brut       : {d1:.2f}s")
 print(f"Pythagore normalise  : {d2:.2f}s")
 print(f"Romains normalises   : {d3:.2f}s")

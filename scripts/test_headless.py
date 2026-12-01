@@ -1,9 +1,10 @@
 """Tests sans interface : presse-papier, raccourci, TTS, peripheriques audio."""
 import sys
+from pathlib import Path
 import time
 import urllib.request
 
-sys.path.insert(0, r"P:\U_Read_It_2_Me")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from chuchoteur import selection, hotkey, tts  # noqa: E402
 

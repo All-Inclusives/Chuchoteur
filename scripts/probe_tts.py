@@ -1,3 +1,4 @@
+from pathlib import Path
 import urllib.request, uuid, time, wave, io
 
 text = ("Le petit renard traverse la forêt en silence. "
@@ -19,7 +20,7 @@ t1 = time.time()
 rest = resp.read()
 t2 = time.time()
 data = first + rest
-open(r"P:\U_Read_It_2_Me\samples\serve_test.wav", "wb").write(data)
+open(str(Path(__file__).resolve().parents[1] / "samples" / "serve_test.wav"), "wb").write(data)
 
 print(f"TTFB (premier chunk) : {t1-t0:.2f} s")
 print(f"Total                : {t2-t0:.2f} s")

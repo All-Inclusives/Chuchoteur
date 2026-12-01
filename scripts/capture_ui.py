@@ -1,4 +1,5 @@
 """Capture la fenetre Chuchoteur via PrintWindow (sans capturer l'ecran)."""
+from pathlib import Path
 import ctypes
 from ctypes import wintypes
 
@@ -66,7 +67,7 @@ gdi32.GetDIBits(ctypes.c_void_p(mem_dc), ctypes.c_void_p(bmp), 0, h, buf,
                 ctypes.byref(bi), 0)
 
 img = Image.frombuffer("RGBA", (w, h), buf, "raw", "BGRA", 0, 1)
-out = r"P:\U_Read_It_2_Me\samples\ui.png"
+out = str(Path(__file__).resolve().parents[1] / "samples" / "ui.png")
 img.save(out)
 print("saved", out)
 

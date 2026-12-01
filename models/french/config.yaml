@@ -1,5 +1,5 @@
-weights_path: P:/U_Read_It_2_Me/models/french/model.safetensors
-weights_path_without_voice_cloning: P:/U_Read_It_2_Me/models/french/model.safetensors
+weights_path: models/french/model.safetensors
+weights_path_without_voice_cloning: models/french/model.safetensors
 
 remove_semicolons: true
 # Replace characters that are absent from the training data.
@@ -35,7 +35,7 @@ flow_lm:
     dim: 1024
     n_bins: 4000
     tokenizer: tokenizers
-    tokenizer_path: P:/U_Read_It_2_Me/models/french/tokenizer.json
+    tokenizer_path: models/french/tokenizer.json
   #weights_path: partial.safetensors
 
 mimi:

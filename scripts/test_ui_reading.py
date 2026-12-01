@@ -1,7 +1,8 @@
 """Harnais de test : affiche l'onglet 'Derniere lecture' avec un exemple."""
 import sys
+from pathlib import Path
 
-sys.path.insert(0, r"P:\U_Read_It_2_Me")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from chuchoteur import config  # noqa: E402
 from chuchoteur.app import ChuchoteurApp  # noqa: E402

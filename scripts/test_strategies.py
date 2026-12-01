@@ -1,12 +1,13 @@
 """Compare plusieurs strategies de copie apres un appui Ctrl+Alt."""
 import ctypes
 import sys
+from pathlib import Path
 import threading
 import time
 import tkinter as tk
 from ctypes import wintypes
 
-sys.path.insert(0, r"P:\U_Read_It_2_Me")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from chuchoteur import selection, wininput  # noqa: E402
 
 user32 = ctypes.windll.user32

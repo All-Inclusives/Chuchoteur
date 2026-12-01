@@ -1,8 +1,9 @@
 """Envoie Ctrl+Alt+F9 au systeme (pour verifier que l'app le recoit)."""
 import sys
+from pathlib import Path
 import time
 
-sys.path.insert(0, r"P:\U_Read_It_2_Me")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from chuchoteur import wininput  # noqa: E402
 
 VK_CONTROL, VK_MENU, VK_F9 = 0x11, 0x12, 0x78
