@@ -58,7 +58,8 @@
       <h2>Ce que ce spike démontre</h2>
       <ul>
         <li>le modèle est stocké localement et resservi depuis le cache, sans réseau ;</li>
-        <li>le stockage est marqué persistant : le navigateur ne l'évince pas sous pression ;</li>
+        <li>la persistance est demandée au navigateur ; si elle est refusée, le cache reste
+          utilisable mais peut être évincé sous pression disque ;</li>
         <li>un rechargement de l'application ne retélécharge pas le modèle ;</li>
         <li>l'application fonctionne en mode avion après le premier chargement.</li>
       </ul>

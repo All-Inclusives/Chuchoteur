@@ -25,7 +25,9 @@ export class Lecteur {
       this.gain.connect(this.ctx.destination);
     }
     if (this.ctx.state === 'suspended') await this.ctx.resume();
-    this.nextTime = this.ctx.currentTime + 0.08;
+    // L'horloge de depart est posee au premier morceau, pas ici : entre la
+    // preparation et le premier son il peut s'ecouler le pre-tampon (~1 s).
+    this.nextTime = 0;
     this.debut = performance.now();
     this.duree = 0;
     this.tampons = 0;
@@ -41,8 +43,10 @@ export class Lecteur {
     const source = this.ctx.createBufferSource();
     source.buffer = tampon;
     source.connect(this.gain);
+    if (!this.nextTime) this.nextTime = this.ctx.currentTime + 0.08;
+    // Un morceau en retard = la lecture a rattrape la generation : trou audible.
+    if (this.nextTime < this.ctx.currentTime - 0.005) this.retards += 1;
     const depart = Math.max(this.nextTime, this.ctx.currentTime + 0.02);
-    if (this.nextTime && this.nextTime < this.ctx.currentTime - 0.005) this.retards += 1;
     source.start(depart);
     this.nextTime = depart + tampon.duration;
     if (this.premierSon === null) this.premierSon = performance.now() - this.debut;

@@ -5,7 +5,7 @@
  * et indique la commande à lancer.
  */
 
-const BUILD = 'pwa-7';
+const BUILD = 'pwa-8';
 
 const $ = (id) => document.getElementById(id);
 
@@ -147,6 +147,18 @@ function resume(mesures) {
   );
 }
 
+async function tenterPersistance() {
+  if (!navigator.storage || !navigator.storage.persist) return;
+  if (await navigator.storage.persisted()) return;
+  // Chrome accorde plus facilement la persistance apres un usage reel.
+  const accorde = await navigator.storage.persist();
+  if (accorde) {
+    $('detail-persistance').textContent =
+      'Accordé après usage : le navigateur conservera le modèle.';
+    await rafraichirStockage();
+  }
+}
+
 async function lire() {
   const etat = $('etat-lecture');
   const texte = $('texte').value.trim();
@@ -179,6 +191,7 @@ async function lire() {
       $('mesures').textContent = resume(mesures);
       etat.textContent = 'Lecture terminée.';
       etat.className = 'etat ok';
+      await tenterPersistance();
     }
   } catch (erreur) {
     etat.textContent = `Lecture impossible : ${erreur.message || erreur}`;

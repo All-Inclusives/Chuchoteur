@@ -1,15 +1,17 @@
 /* Chuchoteur — service worker.
  *
- * Deux caches distincts, volontairement :
- *  - APP_CACHE : la coquille (html, js, css, icones), versionnee avec l'app ;
- *  - MODEL_CACHE : le modele de synthese (~134 Mo), versionne avec le MODELE.
- * Une mise a jour de l'application ne doit jamais retelecharger le modele.
+ * Deux familles de caches, volontairement separees :
+ *  - APP_CACHE (« chuchoteur-app-* ») : la coquille, versionnee avec l'app ;
+ *  - les caches du moteur (« tts-model-* ») : modele et voix, geres par le
+ *    worker du moteur. On n'y touche jamais depuis ici.
  *
  * REGLE : incrementer APP_CACHE a chaque mise en ligne de l'application.
- * Ne jamais incrementer MODEL_CACHE sans changer reellement de modele.
+ * Une mise a jour de l'app ne doit jamais faire retélécharger le modele.
  */
-const APP_CACHE = 'chuchoteur-app-v7';
-const MODEL_CACHE = 'chuchoteur-model-pocket-fr-q8-v1';
+const APP_CACHE = 'chuchoteur-app-v8';
+
+// Prefixe des caches du moteur : preserve tel quel, et jamais purge.
+const CACHE_MOTEUR = 'tts-model-';
 
 const APP_SHELL = [
   './index.html',
@@ -31,11 +33,11 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
-      const keep = new Set([APP_CACHE, MODEL_CACHE]);
       const names = await caches.keys();
-      await Promise.all(
-        names.filter((name) => !keep.has(name)).map((name) => caches.delete(name))
+      const aSupprimer = names.filter(
+        (name) => name !== APP_CACHE && !name.startsWith(CACHE_MOTEUR)
       );
+      await Promise.all(aSupprimer.map((name) => caches.delete(name)));
       await self.clients.claim();
     })()
   );
@@ -52,27 +54,8 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
-  const isModel = url.pathname.endsWith('.gguf') || url.pathname.endsWith('.bin');
-
-  if (isModel) {
-    // La page gere elle-meme le telechargement (avec progression) : elle stocke
-    // ensuite la reponse sous l'URL sans parametre. On laisse donc passer.
-    if (url.searchParams.has('dl')) return;
-    // Cache d'abord : le modele ne doit jamais repartir sur le reseau une fois stocke.
-    event.respondWith(
-      caches.open(MODEL_CACHE).then(async (cache) => {
-        const hit = await cache.match(request);
-        if (hit) return hit;
-        const response = await fetch(request);
-        if (response.ok) {
-          await cache.put(request, response.clone());
-        }
-        return response;
-      })
-    );
-    return;
-  }
-
+  // Le modele et la voix sont sur Hugging Face : le worker du moteur s'en
+  // occupe, on ne les intercepte pas.
   if (url.origin !== self.location.origin) return;
 
   // Navigation : reseau d'abord, pour qu'une nouvelle version de l'application
@@ -115,8 +98,8 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Autres ressources : cache d'abord, puis mise a jour en arriere-plan
-  // (stale-while-revalidate) : la page reste rapide et se met a jour au passage.
+  // Autres ressources (icones, wasm) : cache d'abord, puis mise a jour en
+  // arriere-plan : la page reste rapide et se met a jour au passage.
   event.respondWith(
     caches.match(request).then((hit) => {
       const reseau = fetch(request)
