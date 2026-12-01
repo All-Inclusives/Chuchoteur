@@ -7,6 +7,10 @@
 
 const MODEL_CACHE = 'chuchoteur-model-pocket-fr-q8-v1';
 
+// A incrementer a chaque modification de l'application, en meme temps que
+// APP_CACHE dans sw.js : affiche en sous-titre pour reperer une vieille version.
+const BUILD = 'pwa-3';
+
 // Spike : fichier factice de 134 Mo servi par le serveur de developpement.
 // Etape suivante, on bascule sur le vrai GGUF :
 //   https://huggingface.co/idle-intelligence/pocket-tts-gguf/resolve/main/languages/french/pocket-tts-q8_0.gguf
@@ -267,6 +271,8 @@ async function demarrer() {
   }
 
   suivreInstallation();
+  const sousTitre = document.querySelector('.sous-titre');
+  if (sousTitre) sousTitre.textContent = `Spike PWA — build ${BUILD}`;
   $('btn-telecharger').addEventListener('click', telecharger);
   $('btn-verifier').addEventListener('click', verifierCache);
   $('btn-persister').addEventListener('click', persister);

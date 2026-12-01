@@ -4,8 +4,11 @@
  *  - APP_CACHE : la coquille (html, js, css, icones), versionnee avec l'app ;
  *  - MODEL_CACHE : le modele de synthese (~134 Mo), versionne avec le MODELE.
  * Une mise a jour de l'application ne doit jamais retelecharger le modele.
+ *
+ * REGLE : incrementer APP_CACHE a chaque mise en ligne de l'application.
+ * Ne jamais incrementer MODEL_CACHE sans changer reellement de modele.
  */
-const APP_CACHE = 'chuchoteur-app-v1';
+const APP_CACHE = 'chuchoteur-app-v3';
 const MODEL_CACHE = 'chuchoteur-model-pocket-fr-q8-v1';
 
 const APP_SHELL = [
@@ -20,6 +23,9 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(APP_CACHE).then((cache) => cache.addAll(APP_SHELL))
   );
+  // Une nouvelle version prend la main tout de suite : sans cela on continue de
+  // servir l'ancienne coquille jusqu'a la fermeture de tous les onglets.
+  self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
@@ -69,20 +75,40 @@ self.addEventListener('fetch', (event) => {
 
   if (url.origin !== self.location.origin) return;
 
+  // Navigation : reseau d'abord, pour qu'une nouvelle version de l'application
+  // soit visible des le premier rechargement ; cache seulement hors ligne.
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      (async () => {
+        try {
+          const response = await fetch(request);
+          if (response.ok) {
+            const cache = await caches.open(APP_CACHE);
+            await cache.put('./index.html', response.clone());
+          }
+          return response;
+        } catch {
+          return (await caches.match('./index.html')) || Response.error();
+        }
+      })()
+    );
+    return;
+  }
+
+  // Autres ressources : cache d'abord, puis mise a jour en arriere-plan
+  // (stale-while-revalidate) : la page reste rapide et se met a jour au passage.
   event.respondWith(
     caches.match(request).then((hit) => {
-      if (hit) return hit;
-      return fetch(request)
-        .then((response) => {
+      const reseau = fetch(request)
+        .then(async (response) => {
           if (response.ok && response.type === 'basic') {
-            const copy = response.clone();
-            caches.open(APP_CACHE).then((cache) => cache.put(request, copy));
+            const cache = await caches.open(APP_CACHE);
+            await cache.put(request, response.clone());
           }
           return response;
         })
-        .catch(() =>
-          request.mode === 'navigate' ? caches.match('./index.html') : Response.error()
-        );
+        .catch(() => hit || Response.error());
+      return hit || reseau;
     })
   );
 });
