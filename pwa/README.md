@@ -1,5 +1,28 @@
 # Chuchoteur — spike PWA
 
+Application publiée : <https://all-inclusives.github.io/Chuchoteur/pwa/>
+(la racine du site redirige vers `/pwa/`).
+
+## Publication
+
+Le site est servi par **GitHub Pages** depuis la branche `main`, dossier `/ (root)`
+du dépôt <https://github.com/All-Inclusives/Chuchoteur>. Conséquences :
+
+- l'application vit sous un **sous-chemin** (`/Chuchoteur/pwa/`) : tous les chemins
+  du code sont relatifs, c'est ce qui la rend indépendante de l'hébergement ;
+- les fichiers du moteur (`pwa/pkg`, `pwa/engine/worker.js`, `tts-client.js`,
+  2,5 Mo) sont **versionnés**, sinon le site publié n'aurait pas de moteur ;
+- le modèle (134 Mo) et la voix restent sur **Hugging Face** : GitHub Pages est
+  plafonné à 100 Mo par fichier et 100 Go de bande passante par mois ;
+- `.nojekyll` évite tout traitement Jekyll, et `index.html` à la racine redirige
+  vers l'application.
+
+Après un `git push` sur `main`, la publication prend une à deux minutes. En cas de
+doute sur la version servie, le sous-titre de l'application affiche le numéro de
+build (`build pwa-9`).
+
+## Lancer en local
+
 But du spike : vérifier, avant d'écrire le moteur, que le modèle se télécharge
 **une seule fois**, reste **persistant**, et que l'application fonctionne
 **hors ligne**. Le fichier de modèle utilisé ici est un **factice de 134 Mo**

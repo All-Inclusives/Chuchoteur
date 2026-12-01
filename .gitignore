@@ -28,7 +28,3 @@ desktop.ini
 spike-model.bin
 pwa/model/
 
-# Moteur tts-web vendu (récupéré par pwa/fetch-engine.ps1, révisions épinglées)
-pwa/pkg/
-pwa/engine/worker.js
-pwa/engine/tts-client.js

@@ -5,6 +5,15 @@ Lire à voix haute le texte sélectionné, sur un raccourci clavier, **100 % en 
 Projet pensé pour des élèves à besoins éducatifs particuliers (dys, etc.) sur les machines
 de collège : pas de serveur, pas de réseau, pas de compte, pas de télémétrie.
 
+> **Version PWA en cours de développement** — c'est le format retenu pour la suite
+> (Windows et tablettes Android, sans installation ni droits administrateur).
+> Elle vit dans [`pwa/`](pwa/README.md) et se teste ici :
+> <https://all-inclusives.github.io/Chuchoteur/pwa/>
+>
+> Le POC Python décrit ci-dessous (0.5.1, exécutable Windows) reste la référence
+> fonctionnelle et le filet des sites pilotes. État des lieux et décisions :
+> [`REPRISE.md`](REPRISE.md).
+
 ## État : POC fonctionnel (novembre 2026)
 
 | Brique | Choix | Pourquoi |

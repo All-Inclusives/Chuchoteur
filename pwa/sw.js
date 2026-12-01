@@ -17,7 +17,7 @@ const APP_SHELL = [
   './index.html',
   './app.js',
   './styles.css',
-  './manifest.webmanifest',
+  './manifest.json',
   './icon.svg',
 ];
 

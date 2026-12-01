@@ -1,9 +1,10 @@
 {
   "name": "Chuchoteur — lecture à voix haute",
   "short_name": "Chuchoteur",
-  "description": "Lire à voix haute le texte sélectionné, 100 % en local.",
+  "description": "Lire à voix haute un court extrait de texte, 100 % en local.",
   "lang": "fr",
   "dir": "ltr",
+  "id": "/Chuchoteur/pwa/",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -17,6 +18,10 @@
     { "src": "../Assets/chuchoteur-256.png", "sizes": "256x256", "type": "image/png", "purpose": "any" }
   ],
   "shortcuts": [
-    { "name": "Lire le presse-papier", "short_name": "Presse-papier", "url": "./index.html?source=clipboard" }
+    {
+      "name": "Lire le presse-papier",
+      "short_name": "Presse-papier",
+      "url": "./index.html?source=clipboard"
+    }
   ]
 }
