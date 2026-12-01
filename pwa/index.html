@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Chuchoteur — contrôle d'installation</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="theme-color" content="#ED7203" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="../Assets/chuchoteur-256.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="barre">
+    <img src="../Assets/chuchoteur-64.png" alt="" width="32" height="32" />
+    <div>
+      <h1>Chuchoteur</h1>
+      <p class="sous-titre">Spike PWA — stockage du modèle et fonctionnement hors ligne</p>
+    </div>
+    <span id="badge-install" class="badge" hidden>Installable</span>
+  </header>
+
+  <main>
+    <section class="carte">
+      <h2>Modèle de synthèse</h2>
+      <p class="etat" id="etat-modele">Vérification…</p>
+      <p class="detail" id="detail-modele"></p>
+      <div class="jauge" id="jauge" hidden><div class="jauge-remplissage" id="jauge-remplissage"></div></div>
+      <div class="actions">
+        <button id="btn-telecharger" type="button">Télécharger le modèle</button>
+        <button id="btn-verifier" type="button" class="secondaire">Vérifier le cache</button>
+      </div>
+      <p class="detail" id="detail-cache"></p>
+    </section>
+
+    <section class="carte">
+      <h2>Stockage du navigateur</h2>
+      <p class="etat" id="etat-stockage">Vérification…</p>
+      <p class="detail" id="detail-stockage"></p>
+      <div class="actions">
+        <button id="btn-persister" type="button" class="secondaire">Rendre le stockage persistant</button>
+        <button id="btn-vider" type="button" class="danger">Vider le cache (test)</button>
+      </div>
+    </section>
+
+    <section class="carte">
+      <h2>Essai</h2>
+      <label class="etiquette" for="texte">Texte à oraliser</label>
+      <textarea id="texte" rows="4">Le théorème de Pythagore : dans un triangle rectangle, a² + b² = c².</textarea>
+      <div class="actions">
+        <button id="btn-lire" type="button">Lire</button>
+      </div>
+      <p class="etat" id="etat-lecture"></p>
+    </section>
+
+    <section class="carte note">
+      <h2>Ce que ce spike démontre</h2>
+      <ul>
+        <li>le modèle est stocké localement et resservi depuis le cache, sans réseau ;</li>
+        <li>le stockage est marqué persistant : le navigateur ne l'évince pas sous pression ;</li>
+        <li>un rechargement de l'application ne retélécharge pas le modèle ;</li>
+        <li>l'application fonctionne en mode avion après le premier chargement.</li>
+      </ul>
+      <p class="detail">Le moteur de synthèse n'est pas encore branché : le bouton « Lire » ne fait que vérifier la présence du modèle. Étape suivante : Pocket TTS en WebAssembly, puis la bulle Windows et la barre de sélection Android.</p>
+    </section>
+  </main>
+
+  <script src="./app.js" type="module"></script>
+</body>
+</html>

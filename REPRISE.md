@@ -96,12 +96,50 @@ Après `PyInstaller`, recopier `Assets\`, `models\`, `tools\`, `NOTICE.txt`,
 (c'est la disposition de la copie portable de la bêta). L'automatisation de cette
 recopie sera faite quand le format de diffusion sera arrêté.
 
+## Réorientation vers une PWA (1er décembre 2026)
+
+La bêta a retenu le principe d'une application web installable (PWA) à la place
+de l'exécutable, pour simplifier le déploiement et couvrir Windows **et** les
+tablettes Android distribuées par les départements.
+
+**Décisions actées**
+
+| Sujet | Décision |
+|---|---|
+| Cibles | Windows (Edge/Chrome) et tablettes Android ; Apple optionnel |
+| Moteur | même Pocket TTS, en GGUF Q8 français (134 Mo) via WebAssembly, voix estelle |
+| Capture Windows | presse-papier (`Ctrl+C`) puis clic sur une bulle toujours au premier plan |
+| Capture Android | barre de sélection de texte (`ACTION_PROCESS_TEXT`), via un APK mince déployé par MDM — pas d'inventaire de partage |
+| Hébergement phase 1 | application sur GitHub Pages, modèle sur Hugging Face |
+| Hors ligne | téléchargement unique, stockage persistant, service worker |
+
+**Contraintes techniques constatées**
+
+- GitHub Pages ne peut pas héberger le modèle : limite de 100 Mo par fichier et
+  plafond de 100 Go de bande passante par mois (soit ~750 premières installations
+  de 134 Mo) — d'où le modèle sur Hugging Face en phase 1.
+- Une PWA ne peut ni capter un raccourci système, ni lire la sélection d'une autre
+  application, ni afficher de bulle au-dessus des autres apps sur Android : la bulle
+  n'existe que sur desktop (Document Picture-in-Picture), et Android passe par le
+  menu de sélection natif.
+- Le son doit continuer quand l'élève retourne dans Word ou son manuel : à valider
+  côté Android (gel des onglets en arrière-plan).
+
+**État du spike `pwa/`**
+
+- coquille PWA (manifeste, service worker, stockage persistant, jauge de
+  téléchargement, écran de contrôle) : écrite et servie par `pwa/dev-server.js` ;
+- modèle factice de 134 Mo pour prouver l'absence de retéléchargement et le
+  fonctionnement hors ligne ;
+- moteur WebAssembly, bulle Windows et coquille Android : étapes suivantes.
+
 ## Prochaines étapes
 
-1. Recevoir la demande issue de la bêta et arrêter le format de diffusion
-   (portable, installeur, GPO/Intune) — sans changer l'interface.
-2. Valider physiquement le raccourci et la capture sur cette machine, puis sur un
-   poste de collège.
-3. Trancher le nettoyage des trois copies et l'automatisation du packaging.
-4. Poursuivre les chantiers fonctionnels ouverts du README : réglage de la vitesse,
-   choix de la voix, pauses entre phrases, surlignage des mots.
+1. Faire passer le spike : installation, persistance, absence de retéléchargement,
+   mode hors ligne (protocole dans `pwa/README.md`).
+2. Brancher Pocket TTS WebAssembly (GGUF français + voix estelle) et mesurer le
+   premier son et le ratio de génération sur cette machine, puis sur une tablette.
+3. Bulle Windows (Document Picture-in-Picture + lecture du presse-papier).
+4. APK Android mince : `ACTION_PROCESS_TEXT`, audio en arrière-plan, déploiement MDM.
+5. Porter `normalize_fr.py` en TypeScript, avec les scripts de test Python comme oracle.
+6. Garder l'exe 0.5.1 comme filet pour les sites bêta pendant la transition.

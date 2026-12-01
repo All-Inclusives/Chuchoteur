@@ -1,0 +1,144 @@
+:root {
+  --orange: #ED7203;
+  --orange-clair: #FFF1E3;
+  --fond: #FDF7F0;
+  --carte: #FFFFFF;
+  --texte: #2B2118;
+  --texte-doux: #6B5E52;
+  --bord: #EADFD3;
+  --ok: #1F7A44;
+  --ko: #B3261E;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--fond);
+  color: var(--texte);
+  font: 16px/1.5 "Segoe UI", Roboto, system-ui, sans-serif;
+}
+
+.barre {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  background: var(--carte);
+  border-bottom: 1px solid var(--bord);
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+
+.barre h1 { font-size: 1.15rem; margin: 0; }
+
+.sous-titre {
+  margin: 2px 0 0;
+  font-size: 0.82rem;
+  color: var(--texte-doux);
+}
+
+.badge {
+  margin-left: auto;
+  background: var(--orange-clair);
+  color: var(--orange);
+  border: 1px solid var(--orange);
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 20px 16px 48px;
+  display: grid;
+  gap: 16px;
+}
+
+.carte {
+  background: var(--carte);
+  border: 1px solid var(--bord);
+  border-radius: 14px;
+  padding: 18px 20px;
+}
+
+.carte h2 {
+  margin: 0 0 10px;
+  font-size: 1rem;
+  color: var(--orange);
+}
+
+.etat { margin: 6px 0; font-weight: 600; }
+.etat.ok { color: var(--ok); }
+.etat.ko { color: var(--ko); }
+
+.detail {
+  margin: 4px 0;
+  font-size: 0.85rem;
+  color: var(--texte-doux);
+  overflow-wrap: anywhere;
+}
+
+.actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+
+button {
+  font: inherit;
+  border-radius: 10px;
+  border: 1px solid var(--orange);
+  background: var(--orange);
+  color: #fff;
+  padding: 10px 16px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+button.secondaire {
+  background: var(--carte);
+  color: var(--orange);
+}
+
+button.danger {
+  background: var(--carte);
+  color: var(--ko);
+  border-color: var(--ko);
+}
+
+button:disabled { opacity: 0.5; cursor: default; }
+
+.jauge {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--orange-clair);
+  overflow: hidden;
+  margin: 10px 0;
+}
+
+.jauge-remplissage {
+  height: 100%;
+  width: 0;
+  background: var(--orange);
+  transition: width 120ms linear;
+}
+
+label.etiquette {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--texte-doux);
+  margin-bottom: 6px;
+}
+
+textarea {
+  width: 100%;
+  font: inherit;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--bord);
+  resize: vertical;
+}
+
+.note ul { margin: 6px 0 10px; padding-left: 20px; }
+.note li { margin: 4px 0; font-size: 0.92rem; }

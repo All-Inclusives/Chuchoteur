@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Chuchoteur">
+  <rect width="512" height="512" rx="112" fill="#ED7203"/>
+  <path d="M120 216h72l88-84v248l-88-84h-72z" fill="#FFFFFF"/>
+  <path d="M312 168a108 108 0 0 1 0 176" fill="none" stroke="#FFFFFF" stroke-width="28" stroke-linecap="round"/>
+  <path d="M360 128a168 168 0 0 1 0 256" fill="none" stroke="#FFFFFF" stroke-width="28" stroke-linecap="round" opacity="0.75"/>
+</svg>

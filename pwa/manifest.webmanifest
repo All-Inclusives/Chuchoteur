@@ -1,0 +1,22 @@
+{
+  "name": "Chuchoteur — lecture à voix haute",
+  "short_name": "Chuchoteur",
+  "description": "Lire à voix haute le texte sélectionné, 100 % en local.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FDF7F0",
+  "theme_color": "#ED7203",
+  "categories": ["education", "accessibility", "productivity"],
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "../Assets/chuchoteur-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "../Assets/chuchoteur-256.png", "sizes": "256x256", "type": "image/png", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Lire le presse-papier", "short_name": "Presse-papier", "url": "./index.html?source=clipboard" }
+  ]
+}
