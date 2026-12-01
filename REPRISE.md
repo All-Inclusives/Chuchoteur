@@ -21,6 +21,7 @@ moment de la reprise, ce qui a été remis en état, et ce qui reste ouvert.
 | Synthèse | 2,20 s d'audio en 0,43 s, soit **5,1× le temps réel** (quantifié) |
 | Imports (`audio`, `hotkey`, `selection`, `ui`, `wininput`) | OK |
 | Sortie audio | détectée (Razer BlackShark, 44 100 Hz) |
+| Lecture audio réelle | 216 960 octets PCM (4,52 s) lus sans erreur, durée mesurée conforme |
 | Normalisation française | OK (dates, ordinaux, pourcentages, formules) |
 
 Commande de contrôle : `.venv\Scripts\python.exe scripts\smoke_test.py`
@@ -44,11 +45,18 @@ Commande de contrôle : `.venv\Scripts\python.exe scripts\smoke_test.py`
    réellement installées.
 6. **Contrôle d'installation** ajouté : `scripts/smoke_test.py` (démarre le moteur,
    synthétise, vérifie les chemins, l'audio, les imports ; aucun son, aucune fenêtre).
+7. **Venv réparé** : `pyinstaller`, `cffi` et `comtypes` réinstallés pour régénérer
+   les lanceurs `.exe` qui pointaient vers l'ancien dossier. `pyinstaller.exe
+   --version` répond 6.22.3. (Seul effet de bord : `packaging` passe de 26.3 à 26.4,
+   manifeste mis à jour.)
+8. **Test audio réel** ajouté : `scripts/audio_test.py` (même chemin de code que
+   l'application, `Player` + flux du moteur, sans interface).
 
 ## Points d'attention
 
-- Les lanceurs `.exe` du venv (`pyinstaller.exe`, `pyi-*.exe`) contiennent encore
-  l'ancien chemin : utiliser `.venv\Scripts\python.exe -m PyInstaller`.
+- Les lanceurs `.exe` du venv ont été régénérés le 1/12 : `pyinstaller.exe` et
+  `pyi-*.exe` fonctionnent à nouveau. `python -m PyInstaller` reste la forme la
+  plus sûre en cas de nouveau déplacement (à refaire alors pour les lanceurs).
 - L'état git ne contient pas le modèle (216 Mo), le moteur (22 Mo), `dist/` ni
   l'archive de diffusion : ce sont des artefacts, à sauvegarder séparément.
 - Trois copies de l'application coexistent : la source, `dist\Chuchoteur`, et
@@ -67,6 +75,9 @@ Commande de contrôle : `.venv\Scripts\python.exe scripts\smoke_test.py`
 
 :: contrôle de santé complet
 .venv\Scripts\python.exe scripts\smoke_test.py
+
+:: test audio réel (parle dans les haut-parleurs)
+.venv\Scripts\python.exe scripts\audio_test.py
 
 :: tests de normalisation (sans interface)
 .venv\Scripts\python.exe scripts\test_abbrev.py

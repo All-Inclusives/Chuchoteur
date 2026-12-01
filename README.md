@@ -74,9 +74,10 @@ zone de notification.
 - Python 3.12 et venv local ; dépendances épinglées dans `requirements.txt`
   (`requirements-dev.txt` ajoute PyInstaller et UI Automation).
 - Contrôle de santé sans interface (chemins, moteur, synthèse, audio, imports) :
-  `.venv\Scripts\python.exe scripts\smoke_test.py`.
-- Reconstruction de l'exécutable : `.venv\Scripts\python.exe -m PyInstaller --noconfirm Chuchoteur.spec`
-  — les lanceurs `.exe` du venv gardent un chemin obsolète, le module fonctionne.
+  `.venv\Scripts\python.exe scripts\smoke_test.py` ; test de lecture réelle :
+  `.venv\Scripts\python.exe scripts\audio_test.py`.
+- Reconstruction de l'exécutable : `.venv\Scripts\pyinstaller.exe --noconfirm Chuchoteur.spec`
+  (ou `.venv\Scripts\python.exe -m PyInstaller`).
   Les ressources `Assets/`, `models/`, `tools/`, `NOTICE.txt`, `README-PORTABLE.txt`
   et `settings.json` sont ensuite recopiées à côté de l'exécutable.
 - Les scripts de `scripts/` dérivent la racine du projet de leur propre emplacement :
