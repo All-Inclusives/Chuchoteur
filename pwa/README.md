@@ -12,7 +12,11 @@ sans dépendre du réseau.
 node pwa\dev-server.js
 ```
 
-Puis ouvrir <http://127.0.0.1:8787/> dans Edge ou Chrome 158.
+Puis ouvrir <http://127.0.0.1:8787/> (redirige vers `/pwa/`) dans Edge ou Chrome 158.
+L'application **doit** être servie depuis une adresse terminée par `/` : sinon les
+chemins relatifs `./app.js` et `./styles.css` se résolvent depuis la racine et
+tombent en 404 (page sans style, boutons inactifs). Après une correction, recharger
+avec `Ctrl+F5` pour contourner le cache HTTP.
 
 ## Protocole de vérification
 
@@ -40,3 +44,10 @@ Puis ouvrir <http://127.0.0.1:8787/> dans Edge ou Chrome 158.
 - la bulle Windows (Document Picture-in-Picture) ;
 - la coquille Android (`ACTION_PROCESS_TEXT`) et le partage système ;
 - le service worker n'est actif qu'en HTTP local ou HTTPS : `file://` ne fonctionne pas.
+
+## Détail du spike
+
+Le modèle factice est servi à la racine (`/spike-model.bin`), donc **hors du scope**
+du service worker (`/pwa/`) : c'est la page qui le télécharge et le stocke
+elle-même dans `Cache Storage`. En production, le modèle sera placé sous le scope
+de l'application (`/pwa/model/…`) pour que le service worker le serve directement.

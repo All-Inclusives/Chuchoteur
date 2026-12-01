@@ -35,7 +35,15 @@ function cheminSur(fichier) {
 
 const serveur = http.createServer(async (requete, reponse) => {
   const url = new URL(requete.url, `http://${requete.headers.host}`);
-  let fichier = url.pathname === '/' ? '/pwa/index.html' : url.pathname;
+  let fichier = url.pathname;
+
+  // La PWA doit etre servie a une adresse qui se termine par « / », sinon les
+  // chemins relatifs (./app.js, ./styles.css) se resolvent depuis la racine et
+  // renvoient 404.
+  if (fichier === '/' || fichier === '') {
+    reponse.writeHead(302, { location: '/pwa/' }).end();
+    return;
+  }
   if (fichier.endsWith('/')) fichier += 'index.html';
 
   const cible = cheminSur(fichier);
