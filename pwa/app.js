@@ -1,20 +1,11 @@
-/* Chuchoteur — spike PWA : stockage du modele et verification hors ligne.
+/* Chuchoteur — PWA, écran de contrôle et banc d'essai.
  *
- * Le modele est telecharge une seule fois, stocke dans le cache du service
- * worker, et marque comme persistant pour ne pas etre evince. Rien de tout
- * cela ne depend du reseau une fois le telechargement termine.
+ * Le moteur Pocket TTS (WebAssembly, poids français + voix estelle) est chargé
+ * en import dynamique : si les fichiers manquent, l'interface reste utilisable
+ * et indique la commande à lancer.
  */
 
-const MODEL_CACHE = 'chuchoteur-model-pocket-fr-q8-v1';
-
-// A incrementer a chaque modification de l'application, en meme temps que
-// APP_CACHE dans sw.js : affiche en sous-titre pour reperer une vieille version.
-const BUILD = 'pwa-3';
-
-// Spike : fichier factice de 134 Mo servi par le serveur de developpement.
-// Etape suivante, on bascule sur le vrai GGUF :
-//   https://huggingface.co/idle-intelligence/pocket-tts-gguf/resolve/main/languages/french/pocket-tts-q8_0.gguf
-const MODEL_URL = new URL('../spike-model.bin', location.href);
+const BUILD = 'pwa-4';
 
 const $ = (id) => document.getElementById(id);
 
@@ -25,85 +16,7 @@ function humain(octets) {
   return `${(octets / 1024 ** i).toFixed(i === 0 ? 0 : 1)} ${unites[i]}`;
 }
 
-async function cacheModele() {
-  return caches.open(MODEL_CACHE);
-}
-
-async function modeleEnCache() {
-  const cache = await cacheModele();
-  const hit = await cache.match(MODEL_URL.href);
-  if (!hit) return null;
-  const blob = await hit.blob();
-  return { taille: blob.size };
-}
-
-function afficherModele(etat, classe, detail) {
-  const el = $('etat-modele');
-  el.textContent = etat;
-  el.className = `etat ${classe || ''}`;
-  if (detail !== undefined) $('detail-modele').textContent = detail;
-}
-
-async function rafraichirModele() {
-  const enCache = await modeleEnCache();
-  if (enCache) {
-    afficherModele('Modèle disponible hors ligne', 'ok',
-      `${humain(enCache.taille)} en cache — aucun réseau nécessaire à l'ouverture.`);
-    $('btn-telecharger').textContent = 'Retélécharger (test)';
-  } else {
-    afficherModele('Modèle absent du cache', 'ko',
-      'Premier lancement : le téléchargement se fait une seule fois.');
-    $('btn-telecharger').textContent = 'Télécharger le modèle';
-  }
-}
-
-async function telecharger() {
-  const bouton = $('btn-telecharger');
-  bouton.disabled = true;
-  $('jauge').hidden = false;
-  afficherModele('Téléchargement en cours…', '', '');
-
-  try {
-    const url = new URL(MODEL_URL);
-    url.searchParams.set('dl', '1'); // le service worker laisse passer : on gere le cache ici
-    const reponse = await fetch(url, { cache: 'no-store' });
-    if (!reponse.ok || !reponse.body) throw new Error(`HTTP ${reponse.status}`);
-
-    const total = Number(reponse.headers.get('content-length')) || 0;
-    const lecteur = reponse.body.getReader();
-    const morceaux = [];
-    let recu = 0;
-
-    for (;;) {
-      const { done, value } = await lecteur.read();
-      if (done) break;
-      morceaux.push(value);
-      recu += value.length;
-      if (total) {
-        const pct = Math.min(100, (recu / total) * 100);
-        $('jauge-remplissage').style.width = `${pct}%`;
-        afficherModele('Téléchargement en cours…', '', `${pct.toFixed(0)} % — ${humain(recu)} / ${humain(total)}`);
-      } else {
-        afficherModele('Téléchargement en cours…', '', humain(recu));
-      }
-    }
-
-    const blob = new Blob(morceaux, { type: 'application/octet-stream' });
-    const cache = await cacheModele();
-    await cache.put(MODEL_URL.href, new Response(blob, {
-      headers: { 'content-type': 'application/octet-stream', 'content-length': String(blob.size) },
-    }));
-
-    $('jauge-remplissage').style.width = '100%';
-    await rafraichirModele();
-    await rafraichirStockage();
-  } catch (erreur) {
-    afficherModele('Échec du téléchargement', 'ko', String(erreur));
-    $('jauge').hidden = true;
-  } finally {
-    bouton.disabled = false;
-  }
-}
+/* ------------------------------------------------------------------ stockage */
 
 async function rafraichirStockage() {
   const el = $('etat-stockage');
@@ -137,18 +50,25 @@ async function persister() {
 async function vider() {
   const noms = await caches.keys();
   await Promise.all(noms.map((nom) => caches.delete(nom)));
-  $('detail-cache').textContent = `${noms.length} cache(s) supprimé(s) — rechargez la page.`;
-  await rafraichirModele();
+  $('detail-stockage').textContent =
+    `${noms.length} cache(s) supprimé(s). Rechargez la page : le modèle sera retéléchargé à la prochaine lecture.`;
+  if (moteur) {
+    moteur.arreter();
+    moteur = null;
+  }
+  afficherMoteur('Non démarré', '', 'Caches vidés : le moteur devra recharger le modèle.');
   await rafraichirStockage();
 }
 
-async function verifierCache() {
-  const noms = await caches.keys();
-  const enCache = await modeleEnCache();
-  $('detail-cache').textContent = enCache
-    ? `Modèle présent (${humain(enCache.taille)}). Caches : ${noms.join(', ')}.`
-    : `Modèle absent. Caches : ${noms.join(', ') || 'aucun'}.`;
+function afficherDiagnostic() {
+  const moteur_ = navigator.userAgent.includes('Edg') ? 'Edge' : 'Chrome';
+  const isole = self.crossOriginIsolated ? 'oui' : 'non';
+  $('diagnostic').textContent =
+    `build ${BUILD} — ${moteur_} — ${navigator.hardwareConcurrency} cœurs — ` +
+    `isolation inter-origines : ${isole}`;
 }
+
+/* -------------------------------------------------------------------- moteur */
 
 let moteur = null;
 
@@ -174,7 +94,7 @@ async function creerMoteur() {
     module = await import('./engine/chuchoteur.js');
   } catch (erreur) {
     throw new Error(
-      'Moteur non installé : lancez « pwa\\fetch-engine.ps1 » puis rechargez la page. ' +
+      'Moteur non installé : lancez « pwa\\fetch-engine.cmd » puis rechargez la page. ' +
       String(erreur)
     );
   }
@@ -188,18 +108,28 @@ async function creerMoteur() {
 }
 
 async function preparerMoteur() {
-  afficherMoteur('Chargement du moteur…', '');
   $('btn-moteur').disabled = true;
+  afficherMoteur('Chargement du moteur…', '');
   try {
     if (!moteur) moteur = await creerMoteur();
     await moteur.demarrer();
     $('jauge-moteur').hidden = true;
-    afficherMoteur('Moteur prêt', 'ok', 'Voix estelle, modèle français 134 Mo en cache local.');
+    afficherMoteur('Moteur prêt', 'ok', 'Voix estelle, modèle français en cache local.');
   } catch (erreur) {
     afficherMoteur('Moteur indisponible', 'ko', String(erreur.message || erreur));
   } finally {
     $('btn-moteur').disabled = false;
   }
+}
+
+function resume(mesures) {
+  if (!mesures) return '';
+  const alerte = mesures.retards > 0 ? ` ⚠ ${mesures.retards} retard(s) de lecture` : '';
+  return (
+    `premier son ${mesures.premier_son_audio_ms} ms — ` +
+    `${mesures.audio_s} s d'audio en ${mesures.generation_ms} ms ` +
+    `(${mesures.rtf}× le temps réel), ${mesures.tampons} tampons${alerte}`
+  );
 }
 
 async function lire() {
@@ -231,10 +161,7 @@ async function lire() {
     etat.className = 'etat';
     const mesures = await moteur.lire(texte);
     if (mesures) {
-      $('mesures').textContent =
-        `Premier son : ${mesures.premier_son_audio_ms} ms — ` +
-        `${mesures.audio_s} s d'audio générées en ${mesures.generation_ms} ms ` +
-        `(${mesures.rtf}× le temps réel), ${mesures.tampons} tampons.`;
+      $('mesures').textContent = resume(mesures);
       etat.textContent = 'Lecture terminée.';
       etat.className = 'etat ok';
     }
@@ -245,6 +172,37 @@ async function lire() {
     $('btn-lire').disabled = false;
   }
 }
+
+async function banc() {
+  const etat = $('etat-lecture');
+  const texte = 'Le théorème de Pythagore : dans un triangle rectangle, a² + b² = c².';
+  $('btn-banc').disabled = true;
+  try {
+    if (!moteur) moteur = await creerMoteur();
+    if (!moteur.pret) await moteur.demarrer();
+    const resultats = [];
+    for (let i = 0; i < 3; i += 1) {
+      etat.textContent = `Lecture ${i + 1} sur 3…`;
+      const mesures = await moteur.lire(texte);
+      if (mesures) resultats.push(mesures);
+    }
+    const rtfs = resultats.map((m) => m.rtf).sort((a, b) => a - b);
+    const sons = resultats.map((m) => m.premier_son_audio_ms).sort((a, b) => a - b);
+    const retards = resultats.reduce((total, m) => total + m.retards, 0);
+    etat.textContent =
+      `Banc d'essai — médiane ${rtfs[1]}× le temps réel ` +
+      `(min ${rtfs[0]}×, max ${rtfs[2]}×), premier son médian ${sons[1]} ms` +
+      (retards ? `, ${retards} retard(s) cumulés.` : ', aucune coupure.');
+    etat.className = retards ? 'etat' : 'etat ok';
+  } catch (erreur) {
+    etat.textContent = `Banc d'essai impossible : ${erreur.message || erreur}`;
+    etat.className = 'etat ko';
+  } finally {
+    $('btn-banc').disabled = false;
+  }
+}
+
+/* ------------------------------------------------------------------ démarrage */
 
 function suivreInstallation() {
   window.addEventListener('beforeinstallprompt', (event) => {
@@ -273,16 +231,15 @@ async function demarrer() {
   suivreInstallation();
   const sousTitre = document.querySelector('.sous-titre');
   if (sousTitre) sousTitre.textContent = `Spike PWA — build ${BUILD}`;
-  $('btn-telecharger').addEventListener('click', telecharger);
-  $('btn-verifier').addEventListener('click', verifierCache);
+
+  $('btn-moteur').addEventListener('click', preparerMoteur);
+  $('btn-banc').addEventListener('click', banc);
   $('btn-persister').addEventListener('click', persister);
   $('btn-vider').addEventListener('click', vider);
   $('btn-lire').addEventListener('click', lire);
-  $('btn-moteur').addEventListener('click', preparerMoteur);
 
-  await rafraichirModele();
+  afficherDiagnostic();
   await rafraichirStockage();
-  await verifierCache();
 }
 
 demarrer();

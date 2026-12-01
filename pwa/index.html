@@ -15,22 +15,22 @@
     <img src="../Assets/chuchoteur-64.png" alt="" width="32" height="32" />
     <div>
       <h1>Chuchoteur</h1>
-      <p class="sous-titre">Spike PWA — stockage du modèle et fonctionnement hors ligne</p>
+      <p class="sous-titre">Spike PWA</p>
     </div>
     <span id="badge-install" class="badge" hidden>Installable</span>
   </header>
 
   <main>
     <section class="carte">
-      <h2>Modèle de synthèse</h2>
-      <p class="etat" id="etat-modele">Vérification…</p>
-      <p class="detail" id="detail-modele"></p>
-      <div class="jauge" id="jauge" hidden><div class="jauge-remplissage" id="jauge-remplissage"></div></div>
+      <h2>Moteur Pocket TTS</h2>
+      <p class="etat" id="etat-moteur">Non démarré</p>
+      <p class="detail" id="detail-moteur">Premier usage : 134 Mo de modèle français + 8 Mo de voix estelle, puis cache local.</p>
+      <div class="jauge" id="jauge-moteur" hidden><div class="jauge-remplissage" id="jauge-moteur-remplissage"></div></div>
       <div class="actions">
-        <button id="btn-telecharger" type="button">Télécharger le modèle</button>
-        <button id="btn-verifier" type="button" class="secondaire">Vérifier le cache</button>
+        <button id="btn-moteur" type="button" class="secondaire">Charger le moteur</button>
+        <button id="btn-banc" type="button" class="secondaire">Banc d'essai (3 lectures)</button>
       </div>
-      <p class="detail" id="detail-cache"></p>
+      <p class="detail" id="mesures"></p>
     </section>
 
     <section class="carte">
@@ -41,17 +41,6 @@
         <button id="btn-persister" type="button" class="secondaire">Rendre le stockage persistant</button>
         <button id="btn-vider" type="button" class="danger">Vider le cache (test)</button>
       </div>
-    </section>
-
-    <section class="carte">
-      <h2>Moteur Pocket TTS</h2>
-      <p class="etat" id="etat-moteur">Non démarré</p>
-      <p class="detail" id="detail-moteur">Le moteur se charge à la première lecture (134 Mo de modèle, puis cache local).</p>
-      <div class="jauge" id="jauge-moteur" hidden><div class="jauge-remplissage" id="jauge-moteur-remplissage"></div></div>
-      <div class="actions">
-        <button id="btn-moteur" type="button" class="secondaire">Charger le moteur</button>
-      </div>
-      <p class="detail" id="mesures"></p>
     </section>
 
     <section class="carte">
@@ -72,7 +61,8 @@
         <li>un rechargement de l'application ne retélécharge pas le modèle ;</li>
         <li>l'application fonctionne en mode avion après le premier chargement.</li>
       </ul>
-      <p class="detail">Moteur Pocket TTS branché : poids français et voix estelle, téléchargés au premier usage puis servis depuis le cache local. Restent à faire : la bulle Windows (Document Picture-in-Picture) et la coquille Android (<code>ACTION_PROCESS_TEXT</code>).</p>
+      <p class="detail">Moteur Pocket TTS branché : poids français et voix estelle. Restent à faire : la bulle Windows (Document Picture-in-Picture) et la coquille Android (<code>ACTION_PROCESS_TEXT</code>).</p>
+      <p class="detail" id="diagnostic"></p>
     </section>
   </main>
 

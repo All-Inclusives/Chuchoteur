@@ -92,6 +92,7 @@ export class Chuchoteur {
       premier_son_audio_ms: Math.round(this.lecteur.premierSon ?? 0),
       audio_s: Number(this.lecteur.duree.toFixed(2)),
       tampons: morceaux,
+      retards: this.lecteur.retards,
       rtf: Number((this.lecteur.duree / (generationMs / 1000)).toFixed(2)),
     };
     this.enCours = false;

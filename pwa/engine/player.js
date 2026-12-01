@@ -29,6 +29,7 @@ export class Lecteur {
     this.debut = performance.now();
     this.duree = 0;
     this.tampons = 0;
+    this.retards = 0;
     this.premierSon = null;
   }
 
@@ -41,6 +42,7 @@ export class Lecteur {
     source.buffer = tampon;
     source.connect(this.gain);
     const depart = Math.max(this.nextTime, this.ctx.currentTime + 0.02);
+    if (this.nextTime && this.nextTime < this.ctx.currentTime - 0.005) this.retards += 1;
     source.start(depart);
     this.nextTime = depart + tampon.duration;
     if (this.premierSon === null) this.premierSon = performance.now() - this.debut;
