@@ -1,0 +1,9 @@
+{
+  "hotkey": "ctrl+alt+f9",
+  "port": 8766,
+  "quantize": true,
+  "buffer_ms": 250,
+  "use_uia": false,
+  "log_text": false,
+  "science_mode": false
+}

@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <style>
+      /* =========================================================
+         PALETTE DE COULEURS (Modifiez simplement ces codes HEX)
+         ========================================================= */
+      
+
+      .bg { fill: #FFFFFF; }
+      .face-fill { fill: #FFFFFF; }
+      .primary-fill { fill: #1E293B; }
+      .primary-stroke { stroke: #1E293B; fill: none; }
+      .secondary-fill { fill: #EA580C; }
+      .accent-fill { fill: #F97316; }
+
+      /* Style des 0 et 1 : épais et espacés pour rester lisibles en petit format */
+      .binary-text {
+        font-family: 'Arial Black', 'Segoe UI', Roboto, Helvetica, sans-serif;
+        font-weight: 900;
+        font-size: 26px;
+        fill: #1E293B;
+        letter-spacing: 3px;
+      }
+    </style>
+
+    <!-- Trajet courbe du combiné reliant le document à l'oreille -->
+    <path id="trajet-combine" d="M 145 360 C 260 390, 320 290, 220 220 C 120 150, 210 65, 315 155" />
+  </defs>
+
+  <!-- 1. ARRIÈRE-PLAN -->
+  <rect class="bg" x="0" y="0" width="512" height="512" rx="64" />
+
+  <!-- 2. DOCUMENT (En bas à gauche) -->
+  <g id="document">
+    <rect class="primary-stroke" x="48" y="255" width="128" height="164" rx="16" stroke-width="14" />
+    <rect class="primary-fill" x="74" y="286" width="76" height="12" rx="6" />
+    <rect class="accent-fill" x="74" y="314" width="44" height="12" rx="6" />
+    <rect class="primary-fill" x="126" y="314" width="24" height="12" rx="6" />
+    <rect class="primary-fill" x="74" y="342" width="76" height="12" rx="6" />
+    <rect class="primary-fill" x="74" y="370" width="52" height="12" rx="6" />
+  </g>
+
+  <!-- 3. COMBINÉ BINAIRE -->
+  <g id="combine-binaire">
+    <path d="M 145 352 C 260 382, 320 282, 220 212 C 120 142, 210 57, 315 147" 
+          fill="none" stroke="#EA580C" stroke-width="34" 
+          stroke-linecap="round" opacity="0.16" />
+
+    <text class="binary-text" dy="8">
+      <textPath href="#trajet-combine" startOffset="2%">
+        0101011010010110101
+      </textPath>
+    </text>
+  </g>
+
+  <!-- 4. PROFIL DE LA TÊTE D'ENFANT (Arrière du crâne rond & cou lisse corrigés) -->
+  <g id="tete-enfant">
+    <!-- Masse principale des cheveux : crâne rond régulier + deux épis discrets en haut à gauche -->
+    <path class="primary-fill" d="
+      M 334 192
+      C 317 178, 312 152, 320 128
+      C 323 118, 328 110, 333 104
+      L 322 103
+      C 326 96, 332 93, 337 92
+      L 337 80
+      C 343 83, 347 88, 349 91
+      C 374 74, 412 75, 438 92
+      L 456 93
+      L 447 104
+      C 464 116, 472 135, 469 156
+      L 461 142
+      L 458 156
+      C 455 144, 451 134, 445 126
+      L 436 143
+      L 433 125
+      L 415 148
+      L 412 128
+      C 396 144, 384 162, 381 174
+      C 374 172, 369 166, 366 158
+      C 356 144, 336 148, 332 168
+      C 330 176, 332 184, 334 192 Z" />
+
+    <!-- Visage et cou (Remplissage + Contour net sans aucune bosse sur le cou) -->
+    <path class="face-fill primary-stroke" d="
+      M 445 126
+      C 451 134, 455 144, 455 156
+      C 455 168, 452 175, 453 181
+      C 454 187, 462 193, 464 198
+      C 466 203, 461 207, 454 209
+      L 454 215
+      L 457 220
+      L 451 224
+      C 452 235, 446 244, 432 245
+      C 419 246, 405 241, 394 232
+      C 395 245, 399 258, 405 270
+      L 354 256
+      C 358 245, 360 235, 360 226
+      C 343 224, 333 211, 331 192
+      C 329 171, 337 153, 353 152
+      C 363 152, 369 160, 372 170
+      C 375 174, 379 175, 381 174
+      C 384 162, 396 144, 412 128
+      L 415 148
+      L 433 125
+      L 436 143 Z"
+      stroke-width="6.5" stroke-linejoin="round" stroke-linecap="round" />
+
+    <!-- Sourcil -->
+    <path class="primary-stroke" d="M 420 163 Q 432 156 443 160" stroke-width="5.5" stroke-linecap="round" />
+
+    <!-- Œil -->
+    <path class="primary-stroke" d="M 424 176 Q 433 171 441 175" stroke-width="4.5" stroke-linecap="round" />
+    <ellipse class="primary-fill" cx="436" cy="181" rx="4.5" ry="6" />
+    <circle class="face-fill" cx="434.5" cy="179" r="1.5" />
+
+    <!-- Bouche / léger sourire -->
+    <path class="primary-stroke" d="M 443 220 Q 449 221 453 219" stroke-width="4.5" stroke-linecap="round" />
+
+    <!-- Oreille (Pavillon et conduit auditif) -->
+    <path class="primary-stroke" d="
+      M 364 176
+      C 356 164, 342 168, 342 186
+      C 342 204, 355 215, 367 208"
+      stroke-width="5.5" stroke-linecap="round" />
+    <path class="primary-stroke" d="
+      M 358 183
+      C 351 182, 349 193, 356 196"
+      stroke-width="4.5" stroke-linecap="round" />
+    <circle class="primary-fill" cx="360" cy="193" r="4" />
+
+    <!-- Col de chemise -->
+    <path class="secondary-fill" d="
+      M 351 250
+      L 412 271
+      C 415 278, 409 284, 399 284
+      C 378 284, 355 276, 342 266
+      C 338 262, 344 252, 351 250 Z" />
+  </g>
+</svg>

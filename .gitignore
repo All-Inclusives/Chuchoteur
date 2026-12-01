@@ -1,0 +1,25 @@
+# Environnement Python
+.venv/
+.uv-cache/
+.uv-python/
+empty-cache/
+__pycache__/
+*.pyc
+
+# Artefacts d'exécution
+logs/
+samples/
+tmp/
+@AutomationLog.txt
+
+# Binaires lourds : modèle, moteur, build, paquets de diffusion
+models/**/*.safetensors
+tools/
+dist/
+build/
+*.zip
+
+# Système
+.DS_Store
+Thumbs.db
+desktop.ini

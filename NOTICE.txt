@@ -1,0 +1,9 @@
+Chuchoteur - mentions
+
+Moteur de synthese vocale : Kyutai Pocket TTS
+  https://github.com/kyutai-labs/pocket-tts
+  Poids : CC-BY 4.0, (c) Kyutai
+  Voix "estelle" : voir https://huggingface.co/kyutai/tts-voices
+
+Le moteur est distribue ici sous forme de binaire autonome (pocket-tts.exe, licence du
+projet Pocket TTS) accompagne des poids du modele francais, pour un usage hors ligne.
