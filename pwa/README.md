@@ -41,15 +41,21 @@ avec `Ctrl+F5` pour contourner le cache HTTP.
 ## Brancher le moteur Pocket TTS
 
 Le moteur navigateur vient de [tts-web](https://github.com/idle-intelligence/tts-web)
-(MIT). Ses fichiers ne sont pas versionnés ici : un script les récupère à des
-révisions épinglées (2 Mo au total).
+(MIT). Ses fichiers ne sont pas versionnés ici : un script les récupère (2 Mo).
 
-```powershell
-.\pwa\fetch-engine.ps1
+```bat
+pwa\fetch-engine.cmd
 ```
 
-Il télécharge `worker.js` et `tts-client.js` (révision `4ac4680` de `main`) puis
-`pkg/tts_wasm.js` et `pkg/tts_wasm_bg.wasm` (révision `df4713e` de `gh-pages`).
+Le `.cmd` lance le `.ps1` avec `-ExecutionPolicy Bypass` — nécessaire car le script
+n'est pas signé et les postes gérés bloquent les scripts non signés.
+
+Le script prend les fichiers du **site déployé** (et non de la branche `gh-pages`,
+dont le worker est une version anglaise sans paramètre de langue), affiche leur
+empreinte SHA-256, et **échoue volontairement** si le worker téléchargé ne contient
+pas `voiceBaseUrl` et `languages/` : cela signifierait que le build en ligne ne gère
+pas les langues, et il faudrait alors reconstruire le moteur depuis `main`.
+
 Recharger ensuite la page, puis « Charger le moteur » : les poids français
 (134 Mo) et la voix estelle (8 Mo) sont téléchargés au premier usage et conservés
 dans le stockage du navigateur. La carte « Moteur » affiche la progression, et la

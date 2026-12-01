@@ -5,10 +5,11 @@ téléchargés depuis le projet **tts-web** d'Idle Intelligence :
 
 - dépôt : <https://github.com/idle-intelligence/tts-web>
 - licence du code : MIT
-- révision utilisée pour `worker.js` et `tts-client.js` :
-  `4ac4680af1dbe02dfbc78bf85f51e8523d614caf` (branche `main`)
-- révision utilisée pour `pkg/tts_wasm.js` et `pkg/tts_wasm_bg.wasm` :
-  `df4713e0389d090e2c4c5547b1f0303d59d084d1` (branche `gh-pages`, artefacts compilés)
+- provenance : build déployé du site <https://idle-intelligence.github.io/tts-web/>
+  (multilingue). La branche `gh-pages` du dépôt, elle, contient un worker anglais
+  plus ancien, sans paramètre de langue : ne pas l'utiliser.
+- traces : `pwa/fetch-engine.ps1` affiche l'empreinte SHA-256 des quatre fichiers
+  récupérés. Les reporter ici après exécution.
 
 Ces fichiers ne sont pas modifiés, à l'exception de `pwa/engine/chuchoteur.js`
 et `pwa/engine/player.js`, écrits pour ce projet.

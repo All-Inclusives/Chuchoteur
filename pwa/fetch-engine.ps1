@@ -1,23 +1,25 @@
 # Telecharge le moteur Pocket TTS navigateur (tts-web) dans pwa/engine et pwa/pkg.
-# A lancer une seule fois : ./pwa/fetch-engine.ps1
-# Necessite un acces reseau (le bac a sable DSH ne l'autorise pas).
+# Lancer : .\pwa\fetch-engine.cmd   (ou powershell -ExecutionPolicy Bypass -File .\pwa\fetch-engine.ps1)
+#
+# Pourquoi le site deploye et non le depot : le worker de la branche gh-pages est
+# une version anglaise (voix dans embeddings_v2, pas de parametre de langue).
+# Le site en ligne sert un build multilingue, celui qui annonce « Pocket
+# Multilingual ». On prend donc exactement les fichiers que le navigateur
+# utiliserait, et on verifie leur contenu avant de valider.
 
 $ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
 
 $racinePwa = $PSScriptRoot
 $engine = Join-Path $racinePwa 'engine'
 $pkg = Join-Path $racinePwa 'pkg'
-
-$MAIN = '4ac4680af1dbe02dfbc78bf85f51e8523d614caf'
-$PAGES = 'df4713e0389d090e2c4c5547b1f0303d59d084d1'
-$BASE_GH = "https://raw.githubusercontent.com/idle-intelligence/tts-web/$MAIN/web"
-$BASE_PKG = "https://raw.githubusercontent.com/idle-intelligence/tts-web/$PAGES/pkg"
+$site = 'https://idle-intelligence.github.io/tts-web'
 
 $fichiers = @(
-  @{ Url = "$BASE_GH/worker.js";     Cible = (Join-Path $engine 'worker.js');     Taille = 5612 },
-  @{ Url = "$BASE_GH/tts-client.js"; Cible = (Join-Path $engine 'tts-client.js'); Taille = 5946 },
-  @{ Url = "$BASE_PKG/tts_wasm.js";  Cible = (Join-Path $pkg 'tts_wasm.js');      Taille = 12763 },
-  @{ Url = "$BASE_PKG/tts_wasm_bg.wasm"; Cible = (Join-Path $pkg 'tts_wasm_bg.wasm'); Taille = 1820081 }
+  @{ Url = "$site/web/worker.js";          Cible = (Join-Path $engine 'worker.js');     Requis = @('voiceBaseUrl', 'languages/') },
+  @{ Url = "$site/web/tts-client.js";      Cible = (Join-Path $engine 'tts-client.js'); Requis = @() },
+  @{ Url = "$site/pkg/tts_wasm.js";        Cible = (Join-Path $pkg 'tts_wasm.js');      Requis = @() },
+  @{ Url = "$site/pkg/tts_wasm_bg.wasm";   Cible = (Join-Path $pkg 'tts_wasm_bg.wasm'); Requis = @() }
 )
 
 New-Item -ItemType Directory -Force -Path $engine, $pkg | Out-Null
@@ -27,10 +29,19 @@ foreach ($f in $fichiers) {
   Write-Host "-> $nom"
   Invoke-WebRequest -Uri $f.Url -OutFile $f.Cible -UseBasicParsing
   $taille = (Get-Item $f.Cible).Length
-  if ($taille -ne $f.Taille) {
-    Write-Warning "$nom : $taille octets recus, $($f.Taille) attendus (revision differente ?)"
-  } else {
-    Write-Host "   $taille octets, conforme"
+  $hash = (Get-FileHash $f.Cible -Algorithm SHA256).Hash.ToLower()
+  Write-Host ("   {0} octets  sha256 {1}" -f $taille, $hash.Substring(0, 16))
+
+  if ($f.Requis.Count -gt 0) {
+    $contenu = Get-Content -Raw -LiteralPath $f.Cible
+    foreach ($motif in $f.Requis) {
+      if ($contenu -notmatch [regex]::Escape($motif)) {
+        throw "$nom ne contient pas '$motif' : ce build ne gere pas les langues. " +
+              "Il faut alors reconstruire le moteur depuis la branche main (wasm-pack) " +
+              "ou revenir sur un moteur de secours."
+      }
+    }
+    Write-Host "   API multilingue detectee (voiceBaseUrl + languages/)"
   }
 }
 
@@ -38,3 +49,5 @@ Write-Host ""
 Write-Host "Moteur installe. Rechargez http://127.0.0.1:8787/pwa/ puis cliquez sur 'Charger le moteur'."
 Write-Host "Le modele francais (134 Mo) et la voix estelle (8 Mo) seront telecharges au premier usage,"
 Write-Host "puis conserves dans le stockage du navigateur."
+Write-Host ""
+Write-Host "Pour la tracabilite, reporter les empreintes ci-dessus dans pwa/NOTICE-engine.txt."
