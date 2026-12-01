@@ -5,7 +5,7 @@
  * et indique la commande à lancer.
  */
 
-const BUILD = 'pwa-6';
+const BUILD = 'pwa-7';
 
 const $ = (id) => document.getElementById(id);
 
@@ -103,7 +103,9 @@ function afficherProgression({ loaded = 0, total = 0 } = {}) {
 async function creerMoteur() {
   let module;
   try {
-    module = await import('./engine/chuchoteur.js');
+    // ?v=BUILD : garantit que le moteur n'est jamais servi depuis une version
+    // precedente du cache, meme si le service worker prend du retard.
+    module = await import(`./engine/chuchoteur.js?v=${BUILD}`);
   } catch (erreur) {
     throw new Error(
       'Moteur non installé : lancez « pwa\\fetch-engine.cmd » puis rechargez la page. ' +
