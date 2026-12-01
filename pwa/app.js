@@ -5,7 +5,7 @@
  * et indique la commande à lancer.
  */
 
-const BUILD = 'pwa-9';
+const BUILD = 'pwa-10';
 
 // Regle produit : le Chuchoteur accompagne une lecture, il ne remplace pas la
 // lecture. 300 caracteres environ trois phrases, et cela borne aussi la duree de
@@ -77,12 +77,24 @@ async function vider() {
   await rafraichirStockage();
 }
 
+function versionChrome() {
+  const trouve = /Chrome\/(\d+)/.exec(navigator.userAgent);
+  return trouve ? Number(trouve[1]) : 0;
+}
+
 function afficherDiagnostic() {
-  const moteur_ = navigator.userAgent.includes('Edg') ? 'Edge' : 'Chrome';
+  const ua = navigator.userAgent;
+  const chrome = /Chrome\/(\d+)/.exec(ua);
+  const android = /Android (\d+)/.exec(ua);
+  const editeur = ua.includes('Edg') ? 'Edge' : ua.includes('Chrome') ? 'Chrome' : 'navigateur';
+  const version = chrome ? `${editeur} ${chrome[1]}` : editeur;
+  const simd = chrome && Number(chrome[1]) >= 91 ? 'probable' : 'incertain (Chrome ancien)';
+  const memoire = navigator.deviceMemory ? `${navigator.deviceMemory} Go` : 'inconnue';
   const isole = self.crossOriginIsolated ? 'oui' : 'non';
+  const mobile = android ? ` — Android ${android[1]}` : '';
   $('diagnostic').textContent =
-    `build ${BUILD} — ${moteur_} — ${navigator.hardwareConcurrency} cœurs — ` +
-    `isolation inter-origines : ${isole}`;
+    `build ${BUILD} — ${version}${mobile} — ${navigator.hardwareConcurrency} cœurs — ` +
+    `${memoire} de RAM — SIMD : ${simd} — isolation inter-origines : ${isole}`;
 }
 
 /* -------------------------------------------------------------------- moteur */
@@ -210,8 +222,15 @@ async function lire() {
     const mesures = await moteur.lire(texte);
     if (mesures) {
       $('mesures').textContent = resume(mesures);
-      etat.textContent = 'Lecture terminée.';
-      etat.className = 'etat ok';
+      if (mesures.rtf < 0.5) {
+        etat.textContent =
+          `Appareil trop lent pour ce moteur (${mesures.rtf}× le temps réel) : ` +
+          'la lecture serait saccadée. Un moteur plus léger est à l\'étude.';
+        etat.className = 'etat ko';
+      } else {
+        etat.textContent = 'Lecture terminée.';
+        etat.className = 'etat ok';
+      }
       await tenterPersistance();
     }
   } catch (erreur) {
@@ -280,6 +299,15 @@ async function demarrer() {
   suivreInstallation();
   const sousTitre = document.querySelector('.sous-titre');
   if (sousTitre) sousTitre.textContent = `Spike PWA — build ${BUILD}`;
+
+  // Navigateur anterieur au SIMD WebAssembly (Chrome 91) : le moteur serait
+  // vingt fois trop lent. Autant le dire avant de telecharger 134 Mo.
+  if (versionChrome() && versionChrome() < 91) {
+    $('detail-moteur').textContent =
+      `Navigateur ancien (Chrome ${versionChrome()}) : sans SIMD WebAssembly, la synthèse ` +
+      'sera très lente. Mettre à jour le navigateur avant de charger le moteur.';
+    $('detail-moteur').className = 'detail limite';
+  }
 
   $('btn-moteur').addEventListener('click', preparerMoteur);
   $('btn-banc').addEventListener('click', banc);
