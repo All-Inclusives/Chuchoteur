@@ -8,7 +8,7 @@
  * REGLE : incrementer APP_CACHE a chaque mise en ligne de l'application.
  * Ne jamais incrementer MODEL_CACHE sans changer reellement de modele.
  */
-const APP_CACHE = 'chuchoteur-app-v5';
+const APP_CACHE = 'chuchoteur-app-v6';
 const MODEL_CACHE = 'chuchoteur-model-pocket-fr-q8-v1';
 
 const APP_SHELL = [
@@ -89,6 +89,26 @@ self.addEventListener('fetch', (event) => {
           return response;
         } catch {
           return (await caches.match('./index.html')) || Response.error();
+        }
+      })()
+    );
+    return;
+  }
+
+  // Scripts et styles : reseau d'abord. En developpement, une modification doit
+  // etre visible des le premier rechargement ; hors ligne, on retombe sur le cache.
+  if (/\.(?:js|css)$/.test(url.pathname)) {
+    event.respondWith(
+      (async () => {
+        try {
+          const response = await fetch(request);
+          if (response.ok) {
+            const cache = await caches.open(APP_CACHE);
+            await cache.put(request, response.clone());
+          }
+          return response;
+        } catch {
+          return (await caches.match(request)) || Response.error();
         }
       })()
     );

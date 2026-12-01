@@ -5,7 +5,7 @@
  * et indique la commande à lancer.
  */
 
-const BUILD = 'pwa-5';
+const BUILD = 'pwa-6';
 
 const $ = (id) => document.getElementById(id);
 
@@ -38,13 +38,25 @@ async function rafraichirStockage() {
 }
 
 async function persister() {
-  if (!navigator.storage || !navigator.storage.persist) return;
-  const accorde = await navigator.storage.persist();
-  $('etat-stockage').textContent = accorde
-    ? 'Stockage persistant accordé'
-    : 'Le navigateur a refusé — le cache peut être évincé';
-  $('etat-stockage').className = `etat ${accorde ? 'ok' : 'ko'}`;
+  const detail = $('detail-persistance');
+  if (!navigator.storage || !navigator.storage.persist) {
+    detail.textContent = 'Ce navigateur ne propose pas le stockage persistant.';
+    return;
+  }
+  $('btn-persister').disabled = true;
+  let accorde = false;
+  try {
+    accorde = await navigator.storage.persist();
+  } catch (erreur) {
+    detail.textContent = `Refus technique : ${erreur.message || erreur}`;
+    $('btn-persister').disabled = false;
+    return;
+  }
   await rafraichirStockage();
+  detail.textContent = accorde
+    ? 'Accordé : le navigateur ne supprimera pas le modèle, même sous pression disque.'
+    : 'Refusé : Chrome/Edge n\'accordent la persistance qu\'aux applications installées '
+      + 'ou très utilisées. Installe l\'application, utilise-la une fois, puis réessaie.';
 }
 
 async function vider() {
