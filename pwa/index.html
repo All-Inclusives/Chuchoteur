@@ -44,6 +44,17 @@
     </section>
 
     <section class="carte">
+      <h2>Moteur Pocket TTS</h2>
+      <p class="etat" id="etat-moteur">Non démarré</p>
+      <p class="detail" id="detail-moteur">Le moteur se charge à la première lecture (134 Mo de modèle, puis cache local).</p>
+      <div class="jauge" id="jauge-moteur" hidden><div class="jauge-remplissage" id="jauge-moteur-remplissage"></div></div>
+      <div class="actions">
+        <button id="btn-moteur" type="button" class="secondaire">Charger le moteur</button>
+      </div>
+      <p class="detail" id="mesures"></p>
+    </section>
+
+    <section class="carte">
       <h2>Essai</h2>
       <label class="etiquette" for="texte">Texte à oraliser</label>
       <textarea id="texte" rows="4">Le théorème de Pythagore : dans un triangle rectangle, a² + b² = c².</textarea>

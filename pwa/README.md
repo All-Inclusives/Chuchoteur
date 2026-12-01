@@ -38,9 +38,26 @@ avec `Ctrl+F5` pour contourner le cache HTTP.
 6. **Robustesse** — « Vider le cache (test) » doit faire repasser l'application en
    « Modèle absent du cache », preuve que la détection est réelle et pas un décor.
 
+## Brancher le moteur Pocket TTS
+
+Le moteur navigateur vient de [tts-web](https://github.com/idle-intelligence/tts-web)
+(MIT). Ses fichiers ne sont pas versionnés ici : un script les récupère à des
+révisions épinglées (2 Mo au total).
+
+```powershell
+.\pwa\fetch-engine.ps1
+```
+
+Il télécharge `worker.js` et `tts-client.js` (révision `4ac4680` de `main`) puis
+`pkg/tts_wasm.js` et `pkg/tts_wasm_bg.wasm` (révision `df4713e` de `gh-pages`).
+Recharger ensuite la page, puis « Charger le moteur » : les poids français
+(134 Mo) et la voix estelle (8 Mo) sont téléchargés au premier usage et conservés
+dans le stockage du navigateur. La carte « Moteur » affiche la progression, et la
+carte « Essai » donne les mesures après lecture : premier son, durée générée,
+ratio temps réel.
+
 ## Ce qui n'est pas encore là
 
-- le moteur Pocket TTS en WebAssembly (le bouton « Lire » ne produit pas de son) ;
 - la bulle Windows (Document Picture-in-Picture) ;
 - la coquille Android (`ACTION_PROCESS_TEXT`) et le partage système ;
 - le service worker n'est actif qu'en HTTP local ou HTTPS : `file://` ne fonctionne pas.

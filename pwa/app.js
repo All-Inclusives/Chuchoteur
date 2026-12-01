@@ -146,18 +146,100 @@ async function verifierCache() {
     : `Modèle absent. Caches : ${noms.join(', ') || 'aucun'}.`;
 }
 
+let moteur = null;
+
+function afficherMoteur(texte, classe, detail) {
+  const el = $('etat-moteur');
+  el.textContent = texte;
+  el.className = `etat ${classe || ''}`;
+  if (detail !== undefined) $('detail-moteur').textContent = detail;
+}
+
+function afficherProgression({ loaded = 0, total = 0 } = {}) {
+  const jauge = $('jauge-moteur');
+  if (!total) return;
+  jauge.hidden = false;
+  const pct = Math.min(100, (loaded / total) * 100);
+  $('jauge-moteur-remplissage').style.width = `${pct}%`;
+  afficherMoteur('Téléchargement…', '', `${pct.toFixed(0)} % — ${humain(loaded)} / ${humain(total)}`);
+}
+
+async function creerMoteur() {
+  let module;
+  try {
+    module = await import('./engine/chuchoteur.js');
+  } catch (erreur) {
+    throw new Error(
+      'Moteur non installé : lancez « pwa\\fetch-engine.ps1 » puis rechargez la page. ' +
+      String(erreur)
+    );
+  }
+  return new module.Chuchoteur({
+    onStatus: (texte, progression) => {
+      afficherMoteur(texte, '');
+      if (progression) afficherProgression(progression);
+    },
+    onError: (erreur) => afficherMoteur('Erreur moteur', 'ko', String(erreur)),
+  });
+}
+
+async function preparerMoteur() {
+  afficherMoteur('Chargement du moteur…', '');
+  $('btn-moteur').disabled = true;
+  try {
+    if (!moteur) moteur = await creerMoteur();
+    await moteur.demarrer();
+    $('jauge-moteur').hidden = true;
+    afficherMoteur('Moteur prêt', 'ok', 'Voix estelle, modèle français 134 Mo en cache local.');
+  } catch (erreur) {
+    afficherMoteur('Moteur indisponible', 'ko', String(erreur.message || erreur));
+  } finally {
+    $('btn-moteur').disabled = false;
+  }
+}
+
 async function lire() {
-  const enCache = await modeleEnCache();
   const etat = $('etat-lecture');
-  if (!enCache) {
-    etat.textContent = 'Modèle absent : téléchargez-le d\'abord.';
+  const texte = $('texte').value.trim();
+  if (!texte) {
+    etat.textContent = 'Aucun texte à lire.';
     etat.className = 'etat ko';
     return;
   }
-  etat.textContent =
-    'Modèle en cache et prêt. Le moteur de synthèse sera branché à l\'étape suivante — ' +
-    'aucun son n\'est encore produit par ce spike.';
-  etat.className = 'etat';
+  if (moteur && moteur.enCours) {
+    moteur.arreter();
+    etat.textContent = 'Lecture arrêtée.';
+    etat.className = 'etat';
+    return;
+  }
+
+  $('btn-lire').disabled = true;
+  try {
+    if (!moteur) moteur = await creerMoteur();
+    if (!moteur.pret) {
+      etat.textContent = 'Préparation du moteur (premier lancement : téléchargement du modèle)…';
+      etat.className = 'etat';
+      await moteur.demarrer();
+      $('jauge-moteur').hidden = true;
+      afficherMoteur('Moteur prêt', 'ok');
+    }
+    etat.textContent = 'Synthèse en cours…';
+    etat.className = 'etat';
+    const mesures = await moteur.lire(texte);
+    if (mesures) {
+      $('mesures').textContent =
+        `Premier son : ${mesures.premier_son_audio_ms} ms — ` +
+        `${mesures.audio_s} s d'audio générées en ${mesures.generation_ms} ms ` +
+        `(${mesures.rtf}× le temps réel), ${mesures.tampons} tampons.`;
+      etat.textContent = 'Lecture terminée.';
+      etat.className = 'etat ok';
+    }
+  } catch (erreur) {
+    etat.textContent = `Lecture impossible : ${erreur.message || erreur}`;
+    etat.className = 'etat ko';
+  } finally {
+    $('btn-lire').disabled = false;
+  }
 }
 
 function suivreInstallation() {
@@ -190,6 +272,7 @@ async function demarrer() {
   $('btn-persister').addEventListener('click', persister);
   $('btn-vider').addEventListener('click', vider);
   $('btn-lire').addEventListener('click', lire);
+  $('btn-moteur').addEventListener('click', preparerMoteur);
 
   await rafraichirModele();
   await rafraichirStockage();
